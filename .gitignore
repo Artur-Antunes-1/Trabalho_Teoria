@@ -1,0 +1,18 @@
+# Artefatos de build C
+*.o
+*.obj
+*.exe
+*.out
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# Entradas geradas (regeneráveis via seed fixa em config.py)
+data/inputs/
+
+# Sistema
+Thumbs.db
+.DS_Store
