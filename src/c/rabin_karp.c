@@ -1,3 +1,4 @@
+#include <string.h>
 #include "rabin_karp.h"
 
 size_t rabin_karp(const unsigned char *text, size_t n,
@@ -18,13 +19,9 @@ size_t rabin_karp(const unsigned char *text, size_t n,
 
     size_t count = 0;
     for (size_t i = 0; i + m <= n; i++) {
-        if (hp == ht) {                     /* hash bate -> verifica */
-            size_t j = 0;
-            while (j < m && text[i + j] == pattern[j]) j++;
-            if (j == m) {
-                if (count < out_cap) out[count] = i;
-                count++;
-            }
+        if (hp == ht && memcmp(text + i, pattern, m) == 0) {  /* hash bate + verifica */
+            if (count < out_cap) out[count] = i;
+            count++;
         }
         if (i + m < n) {                    /* rola para a proxima janela */
             unsigned long long remove = (unsigned long long)text[i] * high % mod;
