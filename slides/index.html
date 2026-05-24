@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rabin-Karp — Teoria da Computação</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5/dist/reveal.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5/dist/theme/white.css">
+  <style>
+    .reveal h1 { font-size: 1.8em; } .reveal h2 { font-size: 1.3em; }
+    .reveal section img { max-height: 460px; border: none; box-shadow: none; }
+    .reveal pre code { font-size: .8em; } .small { font-size: .7em; color: #555; }
+    .reveal table { font-size: .7em; }
+  </style>
+</head>
+<body>
+<div class="reveal"><div class="slides">
+
+  <section>
+    <h1>Rabin-Karp</h1>
+    <h3>Busca de padrão em texto — análise de complexidade</h3>
+    <p class="small">Teoria da Computação · Prof. Daniel Bezerra</p>
+    <p class="small">Equipe: &lt;&lt;NOMES&gt;&gt; · Junho/2026</p>
+  </section>
+
+  <section>
+    <h2>O problema</h2>
+    <p>Encontrar todas as ocorrências de um padrão <code>P</code> (tam. m)
+       em um texto <code>T</code> (tam. n).</p>
+    <p>Força bruta compara janela a janela: <strong>O(n·m)</strong>.</p>
+  </section>
+
+  <section>
+    <h2>A ideia: rolling hash</h2>
+    <ul>
+      <li>Compara <em>hashes</em> de P e de cada janela de T.</li>
+      <li>Hash de janelas vizinhas atualizado em <strong>O(1)</strong>.</li>
+      <li>Só verifica caractere a caractere quando o hash coincide (descarta colisões).</li>
+    </ul>
+    <p class="small">Hash polinomial: base B=256, módulo primo Q=10⁹+7.</p>
+  </section>
+
+  <section>
+    <h2>Pseudocódigo</h2>
+    <pre><code>high ← B^(m-1) mod Q
+hp ← hash(P);  ht ← hash(T[0..m-1])
+para i de 0 até n-m:
+    se hp = ht e T[i..i+m-1] = P:
+        registra ocorrência em i
+    ht ← ((ht − T[i]·high)·B + T[i+m]) mod Q</code></pre>
+  </section>
+
+  <section>
+    <h2>Complexidade</h2>
+    <table>
+      <tr><th>Caso</th><th>Entrada</th><th>Θ</th></tr>
+      <tr><td>Melhor</td><td>T="aaa…", P="bbb…"</td><td>Θ(n+m)</td></tr>
+      <tr><td>Médio</td><td>aleatória</td><td>Θ(n+m)</td></tr>
+      <tr><td>Pior</td><td>T="aaa…", P="aaa…"</td><td>Θ(n·m)</td></tr>
+    </table>
+    <p class="small">Big-O: O(n·m) · Big-Ω: Ω(n). <strong>Caso médio ≈ melhor caso!</strong></p>
+  </section>
+
+  <section>
+    <h2>Metodologia</h2>
+    <ul>
+      <li>C (gcc -O2, QueryPerformanceCounter) × Python (perf_counter_ns).</li>
+      <li>Entradas idênticas (seed fixa); mede só a busca; verificação por memcmp nos dois.</li>
+      <li>30 rodadas/caso/tamanho; n até 16k; m = n/2 (revela o quadrático).</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Resultados — C</h2>
+    <img src="../figures/c_casos.png" alt="C medido x teorico">
+    <p class="small">Pior caso adere a Θ(n²); melhor ≈ médio, lineares.</p>
+  </section>
+
+  <section>
+    <h2>Resultados — Python</h2>
+    <img src="../figures/python_casos.png" alt="Python medido x teorico">
+    <p class="small">Pior caso = termo linear (laço interpretado) + termo quadrático (memcmp).</p>
+  </section>
+
+  <section>
+    <h2>Escala log-log</h2>
+    <img src="../figures/c_loglog.png" alt="C log-log">
+    <p class="small">Inclinação ≈ 1 (linear) e ≈ 2 (quadrático).</p>
+  </section>
+
+  <section>
+    <h2>C × Python — pior caso</h2>
+    <img src="../figures/comp_pior.png" alt="Comparacao pior caso">
+    <p class="small">C é ~15–20× mais rápido nos casos lineares; vantagem cai a ~4× no pior caso.</p>
+  </section>
+
+  <section>
+    <h2>Reflexão P/NP</h2>
+    <ul>
+      <li>Busca exata ∈ <strong>P</strong> (polinomial; KMP é O(n+m)).</li>
+      <li>Generalizações NP-difíceis: regex com <em>backreferences</em>.</li>
+      <li>Semelhantes NP-completos: Shortest Common Superstring, Subset Sum.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Conclusão</h2>
+    <ul>
+      <li>Medições aderem à teoria: Θ(n+m) melhor/médio, Θ(n²) pior (m=n/2).</li>
+      <li>C e Python concordam nas ocorrências; diferem só na constante.</li>
+      <li>Força do RK: caso médio = melhor caso. Fraqueza: pior caso quadrático.</li>
+    </ul>
+    <p class="small">Obrigado! Repositório: &lt;&lt;LINK&gt;&gt;</p>
+  </section>
+
+</div></div>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5/dist/reveal.js"></script>
+<script>Reveal.initialize({ hash: true });</script>
+</body>
+</html>
