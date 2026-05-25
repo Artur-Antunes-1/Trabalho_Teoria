@@ -179,16 +179,27 @@
       </div>
     </section>
 
-    <!-- 2 · PROBLEMA -->
+    <!-- 2 · PROBLEMA (fundo b4) -->
+    <section data-background-color="#0a0d13"
+             data-background-image="../assets/b4-textura-fundo.png" data-background-size="cover">
+      <div class="panel">
+        <p class="kicker">01 — O problema</p>
+        <h2>Encontrar um padrão em um texto</h2>
+        <ul>
+          <li>Dado um texto <code>T</code> (tamanho n) e um padrão <code>P</code> (tamanho m),
+              achar <strong>todas</strong> as ocorrências de P em T.</li>
+          <li>Força bruta compara janela a janela, caractere a caractere → <strong>O(n·m)</strong>.</li>
+          <li>Rabin&ndash;Karp troca comparações de texto por comparações de <em>hash</em>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 2b · CONCEITOS-CHAVE (b5) -->
     <section>
-      <p class="kicker">01 — O problema</p>
-      <h2>Encontrar um padrão em um texto</h2>
-      <ul>
-        <li>Dado um texto <code>T</code> (tamanho n) e um padrão <code>P</code> (tamanho m),
-            achar <strong>todas</strong> as ocorrências de P em T.</li>
-        <li>Força bruta compara janela a janela, caractere a caractere → <strong>O(n·m)</strong>.</li>
-        <li>Rabin&ndash;Karp troca comparações de texto por comparações de <em>hash</em>.</li>
-      </ul>
+      <p class="kicker">Conceitos-chave</p>
+      <h2>Quatro ideias por trás do método</h2>
+      <img class="art" src="../assets/b5-icones-tematicos.png" alt="Icones: busca, janela deslizante, hash, rolling">
+      <p class="cap">Busca em texto · janela deslizante · <em>hash</em> (fingerprint) · atualização em <strong>O(1)</strong>.</p>
     </section>
 
     <!-- 3 · FORÇA BRUTA × RK -->
@@ -253,6 +264,14 @@ para i de 0 ate n-m:
         </div>
       </div>
       <p class="small">Big-O: O(n·m) · Big-Ω: Ω(n). Com m = n/2, o pior caso vira <strong>Θ(n²)</strong>.</p>
+    </section>
+
+    <!-- 8b · LINEAR x QUADRATICO (a6) -->
+    <section>
+      <p class="kicker">As duas classes</p>
+      <h2>Linear × Quadrático</h2>
+      <img class="art" src="../assets/a6-curvas-complexidade.png" alt="Curvas Theta(n) e Theta(n ao quadrado)">
+      <p class="cap">Melhor e médio crescem como <strong>Θ(n)</strong>; o pior caso, como <em>Θ(n²)</em>.</p>
     </section>
 
     <!-- 9 · PIOR CASO -->
@@ -342,6 +361,22 @@ para i de 0 ate n-m:
           <li>Força do RK: caso médio = melhor caso. Fraqueza: pior caso quadrático.</li>
         </ul>
         <div class="meta"><span class="prof" style="border:none;padding:0">github.com/Artur-Antunes-1/Trabalho_Teoria</span></div>
+      </div>
+    </section>
+
+    <!-- 18 · FINAL (b1) -->
+    <section class="title" data-background-color="#0a0d13"
+             data-background-image="../assets/b1-background-titulo.png" data-background-size="cover" data-background-position="center">
+      <div class="panel">
+        <p class="kicker">Fim</p>
+        <h1 style="font-size:3.6rem">Obrigado!</h1>
+        <p class="subtitle">Perguntas?</p>
+        <div class="meta">
+          <span class="name">Artur Antunes</span>
+          <span class="name">Ricardo Machado</span>
+          <span class="name">Victor Tien</span>
+          <span class="prof">github.com/Artur-Antunes-1/Trabalho_Teoria</span>
+        </div>
       </div>
     </section>
 

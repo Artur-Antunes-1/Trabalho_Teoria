@@ -1,3 +1,5 @@
+![Rabin-Karp — Teoria da Computação](assets/b3-github-social-preview.png)
+
 # Rabin-Karp — Implementação e Análise de Complexidade
 
 Trabalho de **Teoria da Computação** (Prof. Daniel Bezerra): implementação do algoritmo de
