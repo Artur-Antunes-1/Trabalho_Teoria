@@ -81,6 +81,19 @@
     .meta .prof{ font-family:var(--mono);font-size:.82rem;color:var(--muted);
       border-left:1px solid var(--line);padding-left:1.2rem; }
 
+    /* ---------- animated scan motif (rolling window) ---------- */
+    .scan{ position:relative;display:inline-block;font-family:var(--mono);font-size:1.85rem;
+      color:var(--muted);white-space:nowrap;margin:1.8rem 0 .4rem; }
+    .scan b{ display:inline-block;width:1.5ch;text-align:center;font-weight:400; }
+    .scan .win{ position:absolute;top:-.32em;left:0;height:1.62em;width:calc(4*1.5ch);
+      border:2px solid var(--lime);border-radius:8px;background:rgba(196,242,63,.10);
+      box-shadow:0 0 32px rgba(196,242,63,.30);animation:win 6.5s cubic-bezier(.65,0,.35,1) infinite; }
+    .scan .tag{ font-family:var(--mono);font-size:.8rem;color:var(--lime);letter-spacing:.1em;display:block;margin-top:.7rem; }
+    @keyframes win{
+      0%,10%{transform:translateX(0)} 22%,32%{transform:translateX(calc(1*1.5ch))}
+      44%,54%{transform:translateX(calc(3*1.5ch))} 66%,76%{transform:translateX(calc(5*1.5ch))}
+      88%,100%{transform:translateX(0)} }
+
     /* ---------- divider ---------- */
     .divider h1{ font-size:5rem;text-shadow:0 4px 40px rgba(0,0,0,.7); }
     .divider .kicker{ font-size:.9rem; }
@@ -96,10 +109,11 @@
     .c-best{ --c:#5ad17a; } .c-avg{ --c:#57d6e6; } .c-worst{ --c:#ff6b5e; }
 
     /* ---------- code ---------- */
-    .reveal pre{ width:100%;box-shadow:none;margin:.4rem 0; }
-    .reveal pre code{ font-family:var(--mono);font-size:1.0rem;line-height:1.55;
+    .reveal pre{ width:100%;box-shadow:none;margin:.4rem 0;font-size:1rem;line-height:1.7; }
+    .reveal pre code{ font-family:var(--mono);font-size:1rem;line-height:1.7;
+      white-space:pre;max-height:none;overflow:auto;display:block;
       background:var(--card);border:1px solid var(--line);border-left:3px solid var(--lime);
-      border-radius:12px;padding:1.05rem 1.25rem;color:#cdd6e6; }
+      border-radius:12px;padding:1.1rem 1.3rem;color:#cdd6e6; }
 
     /* ---------- tables ---------- */
     .reveal table{ font-family:var(--mono);font-size:.9rem;border-collapse:collapse;margin:.4rem 0; }
@@ -148,18 +162,20 @@
   <div class="slides">
 
     <!-- 1 · TÍTULO -->
-    <section class="title" data-background-color="#0a0d13"
-             data-background-image="../assets/b1-background-titulo.png" data-background-size="cover" data-background-position="center">
-      <div class="panel">
-        <p class="kicker">Teoria da Computação · Análise de Algoritmos</p>
-        <h1>Rabin&ndash;Karp</h1>
-        <p class="subtitle">Busca de padrão em texto &amp; análise de complexidade de tempo</p>
-        <div class="meta">
-          <span class="name">Artur Antunes</span>
-          <span class="name">Ricardo Machado</span>
-          <span class="name">Victor Tien</span>
-          <span class="prof">Prof. Daniel Bezerra · Jun/2026</span>
-        </div>
+    <section class="title">
+      <p class="kicker">Teoria da Computação · Análise de Algoritmos</p>
+      <h1>Rabin&ndash;Karp</h1>
+      <p class="subtitle">Busca de padrão em texto &amp; análise de complexidade de tempo</p>
+      <div class="scan" aria-hidden="true">
+        <b>a</b><b>b</b><b>r</b><b>a</b><b>c</b><b>a</b><b>d</b><b>a</b><b>b</b><b>r</b><b>a</b>
+        <span class="win"></span>
+        <span class="tag">// janela deslizante · rolling hash O(1)</span>
+      </div>
+      <div class="meta">
+        <span class="name">Artur Antunes</span>
+        <span class="name">Ricardo Machado</span>
+        <span class="name">Victor Tien</span>
+        <span class="prof">Prof. Daniel Bezerra · Jun/2026</span>
       </div>
     </section>
 
@@ -203,12 +219,12 @@
     <section>
       <p class="kicker">05 — Pseudocódigo</p>
       <h2>O laço central</h2>
-      <pre><code>high ← B^(m-1) mod Q
-hp ← hash(P);  ht ← hash(T[0..m-1])
-para i de 0 até n-m:
-    se hp = ht e T[i..i+m-1] = P:      # hash bate E verificação confirma
-        registra ocorrência em i
-    ht ← ((ht − T[i]·high)·B + T[i+m]) mod Q   # rola em O(1)</code></pre>
+      <pre><code>high <- B^(m-1) mod Q
+hp <- hash(P);  ht <- hash(T[0..m-1])
+para i de 0 ate n-m:
+    se hp == ht e T[i..i+m-1] == P:    # hash bate E verificacao confirma
+        registra ocorrencia na posicao i
+    ht <- ((ht - T[i]*high)*B + T[i+m]) mod Q   # rola em O(1)</code></pre>
     </section>
 
     <!-- 7 · FLUXO -->
