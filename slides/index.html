@@ -3,118 +3,308 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rabin-Karp — Teoria da Computação</title>
+  <title>Rabin–Karp · Teoria da Computação</title>
+
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5/dist/reveal.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5/dist/theme/white.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
   <style>
-    .reveal h1 { font-size: 1.8em; } .reveal h2 { font-size: 1.3em; }
-    .reveal section img { max-height: 460px; border: none; box-shadow: none; }
-    .reveal pre code { font-size: .8em; } .small { font-size: .7em; color: #555; }
-    .reveal table { font-size: .7em; }
+    :root{
+      --bg:#0a0d13; --bg-soft:#0f1420; --card:#0e1320;
+      --fg:#eaeef5; --muted:#939db2;
+      --lime:#c4f23f; --cyan:#57d6e6;
+      --line:rgba(255,255,255,.10);
+      --head:'Bricolage Grotesque',system-ui,sans-serif;
+      --mono:'JetBrains Mono',ui-monospace,monospace;
+    }
+
+    /* ---------- base / atmosphere ---------- */
+    .reveal{ font-family:var(--head); color:var(--fg); font-weight:400; }
+    html,.reveal-viewport{ background:var(--bg); }
+    .reveal-viewport{
+      background:
+        radial-gradient(900px 600px at 12% 8%, rgba(196,242,63,.10), transparent 60%),
+        radial-gradient(800px 600px at 88% 92%, rgba(87,214,230,.10), transparent 60%),
+        linear-gradient(180deg,#0a0d13 0%,#0c1018 100%);
+    }
+    /* faint grid + grain overlay */
+    .reveal-viewport::before{
+      content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
+      background-image:
+        linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+      background-size:46px 46px;
+      mask-image:radial-gradient(circle at 50% 45%,#000 30%,transparent 85%);
+    }
+    .reveal-viewport::after{
+      content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.05;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .reveal .slides{ text-align:left; }
+    .reveal .slides section{ height:100%; }
+
+    /* ---------- typography ---------- */
+    .reveal h1{ font-family:var(--head);font-weight:800;font-size:4.4rem;line-height:.96;
+      letter-spacing:-.03em;margin:0; }
+    .reveal h2{ font-family:var(--head);font-weight:800;font-size:2.1rem;line-height:1.05;
+      letter-spacing:-.02em;margin:.1em 0 .6em; color:#fff; }
+    .reveal p,.reveal li{ font-size:1.18rem;line-height:1.5;color:var(--fg); }
+    .reveal strong{ color:var(--lime);font-weight:700; }
+    .reveal em{ color:var(--cyan);font-style:normal; }
+
+    .kicker{ font-family:var(--mono);font-weight:500;font-size:.82rem;letter-spacing:.28em;
+      text-transform:uppercase;color:var(--lime);margin:0 0 1.1rem; display:flex;align-items:center;gap:.7rem; }
+    .kicker::before{ content:"";width:26px;height:2px;background:var(--lime);display:inline-block; }
+
+    .subtitle{ color:var(--muted);font-size:1.5rem;font-weight:400;margin:.7rem 0 0;max-width:24ch; }
+
+    /* ---------- lists ---------- */
+    .reveal ul{ list-style:none;margin:0;padding:0; }
+    .reveal ul li{ position:relative;padding-left:1.6rem;margin:.55rem 0; }
+    .reveal ul li::before{ content:"›";position:absolute;left:0;top:-.02em;color:var(--lime);
+      font-family:var(--mono);font-weight:700; }
+    .small{ font-size:.92rem !important;color:var(--muted) !important; }
+    .reveal code{ font-family:var(--mono);background:rgba(87,214,230,.12);color:var(--cyan);
+      padding:.05em .35em;border-radius:5px;font-size:.92em; }
+
+    /* ---------- title slide ---------- */
+    .title .meta{ display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;margin-top:2rem;align-items:center; }
+    .title .meta .name{ font-weight:700;font-size:1.15rem; }
+    .title .meta .name::before{ content:"◆";color:var(--lime);font-size:.7em;margin-right:.5rem;vertical-align:.1em; }
+    .title .meta .prof{ font-family:var(--mono);font-size:.85rem;color:var(--muted);
+      border-left:1px solid var(--line);padding-left:1.2rem; }
+
+    .scan{ position:relative;display:inline-block;font-family:var(--mono);font-size:1.85rem;
+      color:var(--muted);white-space:nowrap;margin:1.8rem 0 .4rem; }
+    .scan b{ display:inline-block;width:1.5ch;text-align:center;font-weight:400; }
+    .scan .win{ position:absolute;top:-.32em;left:0;height:1.62em;width:calc(4*1.5ch);
+      border:2px solid var(--lime);border-radius:8px;background:rgba(196,242,63,.10);
+      box-shadow:0 0 32px rgba(196,242,63,.30);animation:win 6.5s cubic-bezier(.65,0,.35,1) infinite; }
+    .scan .tag{ font-family:var(--mono);font-size:.8rem;color:var(--lime);letter-spacing:.1em;display:block;margin-top:.7rem; }
+    @keyframes win{
+      0%,10%{transform:translateX(0)} 22%,32%{transform:translateX(calc(1*1.5ch))}
+      44%,54%{transform:translateX(calc(3*1.5ch))} 66%,76%{transform:translateX(calc(5*1.5ch))}
+      88%,100%{transform:translateX(0)} }
+
+    /* ---------- case cards ---------- */
+    .cards{ display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:.3rem 0 1rem; }
+    .card{ background:linear-gradient(180deg,var(--card),#0b0f18);border:1px solid var(--line);
+      border-radius:14px;padding:1.1rem 1.15rem;border-top:3px solid var(--c,#888); }
+    .card .ct{ font-family:var(--mono);font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted); }
+    .card .big{ font-family:var(--mono);font-weight:700;font-size:1.55rem;color:var(--c);margin:.35rem 0 .2rem; }
+    .card .ds{ font-size:.86rem;color:var(--muted);line-height:1.4; }
+    .c-best{ --c:#5ad17a; } .c-avg{ --c:#57d6e6; } .c-worst{ --c:#ff6b5e; }
+
+    /* ---------- code ---------- */
+    .reveal pre{ width:100%;box-shadow:none;margin:.4rem 0; }
+    .reveal pre code{ font-family:var(--mono);font-size:1.02rem;line-height:1.55;
+      background:var(--card);border:1px solid var(--line);border-left:3px solid var(--lime);
+      border-radius:12px;padding:1.1rem 1.3rem;color:#cdd6e6; }
+
+    /* ---------- tables ---------- */
+    .reveal table{ font-family:var(--mono);font-size:.92rem;border-collapse:collapse;margin:.4rem 0; }
+    .reveal table th{ color:var(--lime);text-transform:uppercase;letter-spacing:.08em;font-size:.72rem;
+      border:none;border-bottom:1px solid var(--line);padding:.5rem .9rem;text-align:left; }
+    .reveal table td{ border:none;border-bottom:1px solid rgba(255,255,255,.06);padding:.5rem .9rem;color:var(--fg); }
+
+    /* ---------- figures ---------- */
+    .reveal section img{ background:#fff;padding:14px;border-radius:14px;border:1px solid var(--line);
+      box-shadow:0 24px 60px rgba(0,0,0,.55);max-height:432px;margin:.2rem auto 0; }
+    .cap{ font-family:var(--mono);font-size:.84rem;color:var(--muted);margin:.7rem 0 0; }
+
+    .chips{ display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem; }
+    .chip{ font-family:var(--mono);font-size:.78rem;color:var(--cyan);background:rgba(87,214,230,.10);
+      border:1px solid rgba(87,214,230,.25);border-radius:999px;padding:.28rem .8rem; }
+
+    /* ---------- chrome (footer + progress + number) ---------- */
+    .reveal .progress{ color:var(--lime);height:3px; }
+    .reveal .slide-number{ font-family:var(--mono);background:transparent;color:var(--muted);font-size:.8rem;right:24px;bottom:16px; }
+    .chrome{ position:fixed;left:26px;bottom:14px;z-index:40;display:flex;align-items:center;gap:.7rem;
+      font-family:var(--mono);font-size:.78rem;color:var(--muted);letter-spacing:.05em; }
+    .chrome .b{ color:var(--fg);font-weight:700; }
+    .chrome .dot{ width:6px;height:6px;border-radius:50%;background:var(--lime);box-shadow:0 0 10px var(--lime); }
+
+    /* ---------- entrance animation (per slide) ---------- */
+    .reveal .slides section.present > *{ animation:rise .55s cubic-bezier(.2,.7,.2,1) both; }
+    .reveal .slides section.present > *:nth-child(1){ animation-delay:.02s; }
+    .reveal .slides section.present > *:nth-child(2){ animation-delay:.10s; }
+    .reveal .slides section.present > *:nth-child(3){ animation-delay:.18s; }
+    .reveal .slides section.present > *:nth-child(4){ animation-delay:.26s; }
+    .reveal .slides section.present > *:nth-child(5){ animation-delay:.34s; }
+    .reveal .slides section.present > *:nth-child(6){ animation-delay:.42s; }
+    @keyframes rise{ from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:none} }
+    @media (prefers-reduced-motion:reduce){
+      .reveal .slides section.present > *{ animation:none; } .scan .win{ animation:none; }
+    }
+    ::selection{ background:var(--lime);color:#0a0d13; }
   </style>
 </head>
 <body>
-<div class="reveal"><div class="slides">
+<div class="reveal">
+  <div class="slides">
 
-  <section>
-    <h1>Rabin-Karp</h1>
-    <h3>Busca de padrão em texto — análise de complexidade</h3>
-    <p class="small">Teoria da Computação · Prof. Daniel Bezerra</p>
-    <p class="small">Equipe: &lt;&lt;NOMES&gt;&gt; · Junho/2026</p>
-  </section>
+    <!-- 1 · TÍTULO -->
+    <section class="title">
+      <p class="kicker">Teoria da Computação · Análise de Algoritmos</p>
+      <h1>Rabin&ndash;Karp</h1>
+      <p class="subtitle">Busca de padrão em texto &amp; análise de complexidade de tempo</p>
+      <div class="scan" aria-hidden="true">
+        <b>a</b><b>b</b><b>r</b><b>a</b><b>c</b><b>a</b><b>d</b><b>a</b><b>b</b><b>r</b><b>a</b>
+        <span class="win"></span>
+        <span class="tag">// janela deslizante · rolling hash O(1)</span>
+      </div>
+      <div class="meta">
+        <span class="name">Artur Antunes</span>
+        <span class="name">Ricardo Machado</span>
+        <span class="name">Victor Tien</span>
+        <span class="prof">Prof. Daniel Bezerra · Jun/2026</span>
+      </div>
+    </section>
 
-  <section>
-    <h2>O problema</h2>
-    <p>Encontrar todas as ocorrências de um padrão <code>P</code> (tam. m)
-       em um texto <code>T</code> (tam. n).</p>
-    <p>Força bruta compara janela a janela: <strong>O(n·m)</strong>.</p>
-  </section>
+    <!-- 2 · PROBLEMA -->
+    <section>
+      <p class="kicker">01 — O problema</p>
+      <h2>Encontrar um padrão em um texto</h2>
+      <ul>
+        <li>Dado um texto <code>T</code> (tamanho n) e um padrão <code>P</code> (tamanho m),
+            achar <strong>todas</strong> as ocorrências de P em T.</li>
+        <li>Força bruta compara janela a janela, caractere a caractere → <strong>O(n·m)</strong>.</li>
+        <li>Rabin&ndash;Karp troca comparações de texto por comparações de <em>hash</em>.</li>
+      </ul>
+    </section>
 
-  <section>
-    <h2>A ideia: rolling hash</h2>
-    <ul>
-      <li>Compara <em>hashes</em> de P e de cada janela de T.</li>
-      <li>Hash de janelas vizinhas atualizado em <strong>O(1)</strong>.</li>
-      <li>Só verifica caractere a caractere quando o hash coincide (descarta colisões).</li>
-    </ul>
-    <p class="small">Hash polinomial: base B=256, módulo primo Q=10⁹+7.</p>
-  </section>
+    <!-- 3 · IDEIA -->
+    <section>
+      <p class="kicker">02 — A ideia</p>
+      <h2>Rolling hash</h2>
+      <ul>
+        <li>Compara um <em>hash</em> numérico de P com o hash de cada janela de T.</li>
+        <li>O hash de janelas vizinhas é atualizado em <strong>O(1)</strong> (remove o que sai, soma o que entra).</li>
+        <li>Só verifica caractere a caractere <strong>quando o hash coincide</strong> — descartando colisões.</li>
+      </ul>
+      <p class="small">Hash polinomial: base B = 256, módulo primo Q = 10⁹+7.</p>
+    </section>
 
-  <section>
-    <h2>Pseudocódigo</h2>
-    <pre><code>high ← B^(m-1) mod Q
+    <!-- 4 · PSEUDOCÓDIGO -->
+    <section>
+      <p class="kicker">03 — Pseudocódigo</p>
+      <h2>O laço central</h2>
+      <pre><code>high ← B^(m-1) mod Q
 hp ← hash(P);  ht ← hash(T[0..m-1])
 para i de 0 até n-m:
-    se hp = ht e T[i..i+m-1] = P:
+    se hp = ht e T[i..i+m-1] = P:      # hash bate E verificação confirma
         registra ocorrência em i
-    ht ← ((ht − T[i]·high)·B + T[i+m]) mod Q</code></pre>
-  </section>
+    ht ← ((ht − T[i]·high)·B + T[i+m]) mod Q   # rola em O(1)</code></pre>
+    </section>
 
-  <section>
-    <h2>Complexidade</h2>
-    <table>
-      <tr><th>Caso</th><th>Entrada</th><th>Θ</th></tr>
-      <tr><td>Melhor</td><td>T="aaa…", P="bbb…"</td><td>Θ(n+m)</td></tr>
-      <tr><td>Médio</td><td>aleatória</td><td>Θ(n+m)</td></tr>
-      <tr><td>Pior</td><td>T="aaa…", P="aaa…"</td><td>Θ(n·m)</td></tr>
-    </table>
-    <p class="small">Big-O: O(n·m) · Big-Ω: Ω(n). <strong>Caso médio ≈ melhor caso!</strong></p>
-  </section>
+    <!-- 5 · COMPLEXIDADE -->
+    <section>
+      <p class="kicker">04 — Complexidade</p>
+      <h2>Três casos, duas classes</h2>
+      <div class="cards">
+        <div class="card c-best">
+          <div class="ct">Melhor caso</div><div class="big">Θ(n+m)</div>
+          <div class="ds">T="aaa…", P="bbb…" — hash nunca coincide, 0 verificações.</div>
+        </div>
+        <div class="card c-avg">
+          <div class="ct">Caso médio</div><div class="big">Θ(n+m)</div>
+          <div class="ds">Entrada aleatória — colisões ≈ 0. <em>Coincide com o melhor caso.</em></div>
+        </div>
+        <div class="card c-worst">
+          <div class="ct">Pior caso</div><div class="big">Θ(n·m)</div>
+          <div class="ds">T="aaa…", P="aaa…" — toda janela é verificada.</div>
+        </div>
+      </div>
+      <p class="small">Big-O: O(n·m) · Big-Ω: Ω(n). Com m = n/2, o pior caso vira <strong>Θ(n²)</strong>.</p>
+    </section>
 
-  <section>
-    <h2>Metodologia</h2>
-    <ul>
-      <li>C (gcc -O2, QueryPerformanceCounter) × Python (perf_counter_ns).</li>
-      <li>Entradas idênticas (seed fixa); mede só a busca; verificação por memcmp nos dois.</li>
-      <li>30 rodadas/caso/tamanho; n até 16k; m = n/2 (revela o quadrático).</li>
-    </ul>
-  </section>
+    <!-- 6 · METODOLOGIA -->
+    <section>
+      <p class="kicker">05 — Metodologia</p>
+      <h2>Como medimos</h2>
+      <ul>
+        <li>Entradas <strong>idênticas</strong> (seed fixa) lidas pelas duas linguagens; mede-se só a busca.</li>
+        <li>Verificação por <code>memcmp</code> nos dois lados → comparação justa.</li>
+        <li><strong>30 rodadas</strong> por caso/tamanho; média ± desvio; n até 16k; m = n/2.</li>
+      </ul>
+      <div class="chips">
+        <span class="chip">C · gcc -O2 · QueryPerformanceCounter</span>
+        <span class="chip">Python 3.12 · perf_counter_ns</span>
+        <span class="chip">Core Ultra 9 185H · 15,4 GB</span>
+      </div>
+    </section>
 
-  <section>
-    <h2>Resultados — C</h2>
-    <img src="../figures/c_casos.png" alt="C medido x teorico">
-    <p class="small">Pior caso adere a Θ(n²); melhor ≈ médio, lineares.</p>
-  </section>
+    <!-- 7 · RESULTADOS C -->
+    <section>
+      <p class="kicker">06 — Resultados · C</p>
+      <h2>Medido × teórico</h2>
+      <img src="../figures/c_casos.png" alt="Rabin-Karp em C: medido x teorico">
+      <p class="cap">Pior caso adere a Θ(n²); melhor ≈ médio, lineares e quase coincidentes.</p>
+    </section>
 
-  <section>
-    <h2>Resultados — Python</h2>
-    <img src="../figures/python_casos.png" alt="Python medido x teorico">
-    <p class="small">Pior caso = termo linear (laço interpretado) + termo quadrático (memcmp).</p>
-  </section>
+    <!-- 8 · RESULTADOS PYTHON -->
+    <section>
+      <p class="kicker">07 — Resultados · Python</p>
+      <h2>Medido × teórico</h2>
+      <img src="../figures/python_casos.png" alt="Rabin-Karp em Python: medido x teorico">
+      <p class="cap">Pior caso = termo linear (laço interpretado) + termo quadrático (memcmp).</p>
+    </section>
 
-  <section>
-    <h2>Escala log-log</h2>
-    <img src="../figures/c_loglog.png" alt="C log-log">
-    <p class="small">Inclinação ≈ 1 (linear) e ≈ 2 (quadrático).</p>
-  </section>
+    <!-- 9 · LOG-LOG -->
+    <section>
+      <p class="kicker">08 — Aderência</p>
+      <h2>Escala log&ndash;log</h2>
+      <img src="../figures/c_loglog.png" alt="C em escala log-log">
+      <p class="cap">A inclinação da reta ≈ expoente da complexidade: ~1 (linear) e ~2 (quadrático).</p>
+    </section>
 
-  <section>
-    <h2>C × Python — pior caso</h2>
-    <img src="../figures/comp_pior.png" alt="Comparacao pior caso">
-    <p class="small">C é ~15–20× mais rápido nos casos lineares; vantagem cai a ~4× no pior caso.</p>
-  </section>
+    <!-- 10 · COMPARAÇÃO -->
+    <section>
+      <p class="kicker">09 — C × Python</p>
+      <h2>Pior caso lado a lado</h2>
+      <img src="../figures/comp_pior.png" alt="Comparacao C x Python no pior caso">
+      <p class="cap">C é <strong>~15–20×</strong> mais rápido nos casos lineares; vantagem cai a ~4× no pior caso.</p>
+    </section>
 
-  <section>
-    <h2>Reflexão P/NP</h2>
-    <ul>
-      <li>Busca exata ∈ <strong>P</strong> (polinomial; KMP é O(n+m)).</li>
-      <li>Generalizações NP-difíceis: regex com <em>backreferences</em>.</li>
-      <li>Semelhantes NP-completos: Shortest Common Superstring, Subset Sum.</li>
-    </ul>
-  </section>
+    <!-- 11 · P/NP -->
+    <section>
+      <p class="kicker">10 — Reflexão</p>
+      <h2>Onde isso vive em P vs NP</h2>
+      <ul>
+        <li>Busca exata ∈ <strong>P</strong> (polinomial; KMP resolve em O(n+m)).</li>
+        <li>Generalizações <em>NP-difíceis</em>: regex com <em>backreferences</em>.</li>
+        <li>Semelhantes NP-completos: <em>Shortest Common Superstring</em>, <em>Subset Sum</em>.</li>
+      </ul>
+    </section>
 
-  <section>
-    <h2>Conclusão</h2>
-    <ul>
-      <li>Medições aderem à teoria: Θ(n+m) melhor/médio, Θ(n²) pior (m=n/2).</li>
-      <li>C e Python concordam nas ocorrências; diferem só na constante.</li>
-      <li>Força do RK: caso médio = melhor caso. Fraqueza: pior caso quadrático.</li>
-    </ul>
-    <p class="small">Obrigado! Repositório: &lt;&lt;LINK&gt;&gt;</p>
-  </section>
+    <!-- 12 · CONCLUSÃO -->
+    <section class="title">
+      <p class="kicker">Conclusão</p>
+      <h2 style="font-size:2.6rem">As medições confirmam a teoria.</h2>
+      <ul>
+        <li>Θ(n+m) no melhor/médio · Θ(n²) no pior (m = n/2).</li>
+        <li>C e Python concordam nas ocorrências; diferem só na constante.</li>
+        <li>Força do RK: caso médio = melhor caso. Fraqueza: pior caso quadrático.</li>
+      </ul>
+      <div class="meta">
+        <span class="prof" style="border:none;padding:0">github.com/Artur-Antunes-1/Trabalho_Teoria</span>
+      </div>
+    </section>
 
-</div></div>
+  </div>
+</div>
+
+<div class="chrome"><span class="b">RABIN–KARP</span><span class="dot"></span><span>Teoria da Computação</span></div>
+
 <script src="https://cdn.jsdelivr.net/npm/reveal.js@5/dist/reveal.js"></script>
-<script>Reveal.initialize({ hash: true });</script>
+<script>
+  Reveal.initialize({
+    hash:true, center:true, transition:'fade', backgroundTransition:'fade',
+    progress:true, slideNumber:'c/t', controls:true, controlsLayout:'edges'
+  });
+</script>
 </body>
 </html>

@@ -16,3 +16,7 @@ data/inputs/
 # Sistema
 Thumbs.db
 .DS_Store
+
+# Artefatos de verificacao (Playwright)
+.playwright-mcp/
+/slide-*.png
