@@ -1,8 +1,8 @@
 # Rabin-Karp: Implementação e Análise de Complexidade de Tempo
 
 **Disciplina:** Teoria da Computação — **Professor:** Daniel Bezerra
-**Equipe:** _<<PREENCHER: nomes dos integrantes>>_
-**Repositório:** _<<PREENCHER: link do GitHub>>_
+**Equipe:** Artur Antunes · Ricardo Machado · Victor Tien
+**Repositório:** https://github.com/Artur-Antunes-1/Trabalho_Teoria
 **Data:** Junho/2026
 
 ---
@@ -227,4 +227,4 @@ reduzindo no pior caso por causa do peso da verificação. O caso médio coincid
 
 ## 11. Repositório
 
-_<<PREENCHER: link do GitHub>>_
+https://github.com/Artur-Antunes-1/Trabalho_Teoria

@@ -50,4 +50,4 @@ cd scripts ; python -m unittest test_generate_inputs -v ; cd ..
 
 ## Equipe
 
-_<<PREENCHER: nomes dos integrantes>>_
+Artur Antunes · Ricardo Machado · Victor Tien
